@@ -217,6 +217,7 @@ $$(MODULES_$1): $$(PL_PROJ_$1)/images/linux/$$(KERNEL_$$(ARCH_$1))
 	$$(MODULES_$1)
 
 $$(KERNEL_RPM_$1): $$(PL_CONFIG_$1)
+	$$(SCRIPT_DIR)/disable_sstate_mirrors.sh $$(PL_PROJ_$1)
 	$$(PL_ENV_$1) petalinux-build -c kernel-devsrc -p $$(PL_PROJ_$1)
 	cp -f $$(PL_PROJ_$1)/build/tmp/deploy/rpm/*/kernel-devsrc-1.0-r0.*.rpm \
 	$$(KERNEL_RPM_$1)
