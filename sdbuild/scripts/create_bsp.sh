@@ -30,6 +30,9 @@ else
 	cd $BSP_BUILD/hardware_project
 	if [ -e "makefile" ]; then make; fi
 	cd $BSP_BUILD
+	# BSP_BUILD is not always wiped when only meta-user changes; remove a stale
+	# project tree so petalinux-create does not fail with "already exists".
+	rm -rf "${BSP_BUILD:?}/${BSP_PROJECT:?}"
 	petalinux-create --type project --template $template --name $BSP_PROJECT
 	cd $BSP_PROJECT
 	petalinux-config --get-hw-description=$BSP_BUILD/hardware_project \

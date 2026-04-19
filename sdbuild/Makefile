@@ -127,7 +127,9 @@ $$(BSP_BUILD_$1): | $$(BUILD_ROOT_$1)
 	-rm -rf $$(BSP_BUILD_$1)
 	mkdir -p $$(BSP_BUILD_$1)
 
-$$(BSP_TARGET_$1): | $$(BSP_BUILD_$1)
+BSP_META_USER_DT_$1 := $$(wildcard $$(BOARDDIR_$1)/petalinux_bsp/meta-user/recipes-bsp/device-tree/files/*)
+
+$$(BSP_TARGET_$1): $$(BSP_META_USER_DT_$1) | $$(BSP_BUILD_$1)
 	$$(BSP_ENV_$1) $$(SCRIPT_DIR)/create_bsp.sh $$(BOARDDIR_$1) $$(TEMPLATE_$1)
 
 # BSP Specific Rules
@@ -205,6 +207,17 @@ $$(PL_PROJ_$1)/images/linux/$$(KERNEL_$$(ARCH_$1)): $$(PL_CONFIG_$1)
 
 $$(PL_PROJ_$1)/images/linux/system.dtb:  $$(PL_CONFIG_$1)
 	$$(PL_ENV_$1) petalinux-build -c device-tree -p $$(PL_PROJ_$1)
+	@if [ ! -f $$(PL_PROJ_$1)/images/linux/system.dtb ]; then \
+		$$(PL_ENV_$1) petalinux-build -c device-tree -f -p $$(PL_PROJ_$1); \
+	fi
+	@if [ ! -f $$(PL_PROJ_$1)/images/linux/system.dtb ]; then \
+		dt=$$$$(find $$(PL_PROJ_$1)/build/tmp \( -type f -o -type l \) -name system.dtb \( -path '*/deploy/images/*' -o -path '*/deploy-device-tree/*' \) 2>/dev/null | head -1); \
+		if [ -n "$$$$dt" ]; then \
+			mkdir -p $$(PL_PROJ_$1)/images/linux && cp -f "$$$$dt" $$(PL_PROJ_$1)/images/linux/system.dtb; \
+		else \
+			echo "ERROR: system.dtb missing under $$(PL_PROJ_$1)"; exit 1; \
+		fi; \
+	fi
 
 $$(PL_PROJ_$1)/images/linux/pmufw.elf:  $$(PL_CONFIG_$1)
 	$$(PL_ENV_$1) petalinux-build -c pmufw -p $$(PL_PROJ_$1)
